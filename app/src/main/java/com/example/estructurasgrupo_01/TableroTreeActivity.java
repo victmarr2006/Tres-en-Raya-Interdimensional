@@ -14,10 +14,10 @@ import android.widget.TextView;
 import androidx.appcompat.app.AppCompatActivity;
 
 import Game.Table;
-import TDA.Tree;
+import Game.TableEyestree;
 
 
-public class TableroActivity extends AppCompatActivity {
+public class TableroTreeActivity extends AppCompatActivity {
     private Button btn00;
     private Button btn01;
     private Button btn02;
@@ -27,13 +27,18 @@ public class TableroActivity extends AppCompatActivity {
     private Button btn20;
     private Button btn21;
     private Button btn22;
-    private Table table;
+    private TableEyestree table;
     private char simboloJugador;
+    private String resultadoPartida;
     private char simboloMaquina;
     private boolean empiezaMaquina;
+    private boolean partidaIniciada;
+    private boolean turnoMaquinaPendiente;
+    private final Handler handler = new Handler(Looper.getMainLooper());
 
     // El siguiente método sirve para personalizar el texto de la pantalla emergente
     private void mostrarResultado(String mensaje){
+        resultadoPartida = mensaje;
 
         LinearLayout panelResultado = findViewById(R.id.panelResultado);
         TextView txtResultado = findViewById(R.id.txtResultado);
@@ -41,15 +46,7 @@ public class TableroActivity extends AppCompatActivity {
 
         txtResultado.setText(mensaje);
 
-        btn00.setEnabled(false);
-        btn01.setEnabled(false);
-        btn02.setEnabled(false);
-        btn10.setEnabled(false);
-        btn11.setEnabled(false);
-        btn12.setEnabled(false);
-        btn20.setEnabled(false);
-        btn21.setEnabled(false);
-        btn22.setEnabled(false);
+        habilitarCasillas(false);
 
         panelResultado.setVisibility(View.VISIBLE);
 
@@ -167,7 +164,7 @@ public class TableroActivity extends AppCompatActivity {
         setContentView(R.layout.tablero);
 
         // Instancia del tablero con el que se va a jugar
-        table = new Table();
+        table = new TableEyestree();
 
         FrameLayout panelConfiguracion = findViewById(R.id.panelConfiguracion);
 
@@ -183,7 +180,6 @@ public class TableroActivity extends AppCompatActivity {
 
         TextView pensamiento = findViewById(R.id.pensamiento);
 
-        Handler handler = new Handler(Looper.getMainLooper());
 
 
         btnComenzar.setOnClickListener(v -> {
@@ -216,61 +212,10 @@ public class TableroActivity extends AppCompatActivity {
             }
 
 
+            partidaIniciada = true;
             panelConfiguracion.setVisibility(View.GONE);
-
             if (empiezaMaquina) {
-                btn00.setEnabled(false);
-                btn01.setEnabled(false);
-                btn02.setEnabled(false);
-                btn10.setEnabled(false);
-                btn11.setEnabled(false);
-                btn12.setEnabled(false);
-                btn20.setEnabled(false);
-                btn21.setEnabled(false);
-                btn22.setEnabled(false);
-
-                pensamiento.setText("pensando");
-                pensamiento.setVisibility(View.VISIBLE);
-
-                handler.postDelayed(() -> {
-                    pensamiento.setText("pensando.");
-                }, 500);
-
-                handler.postDelayed(() -> {
-                    pensamiento.setText("pensando..");
-                }, 1000);
-
-                handler.postDelayed(() -> {
-                    pensamiento.setText("pensando...");
-                }, 1500);
-
-                handler.postDelayed(() -> {
-                    btn00.setEnabled(true);
-                    btn01.setEnabled(true);
-                    btn02.setEnabled(true);
-                    btn10.setEnabled(true);
-                    btn11.setEnabled(true);
-                    btn12.setEnabled(true);
-                    btn20.setEnabled(true);
-                    btn21.setEnabled(true);
-                    btn22.setEnabled(true);
-
-                    pensamiento.setVisibility(View.GONE);
-                    pensamiento.setText("pensando");
-                    Tree<Table> aux = new Tree<>(table);
-
-                    Table tableroNuevo = aux.mejorJugada(simboloMaquina, simboloJugador);
-
-                    int[] coord = Table.obtenerPosicionJugada(table, tableroNuevo, simboloMaquina);
-
-                    if (coord != null) {
-                        table.insert(coord[0], coord[1], simboloMaquina);
-                        mostrarSimbolo(coord[0], coord[1], simboloMaquina);
-
-                    }
-                }, 2000);
-
-
+                programarTurnoMaquina(pensamiento);
             }
 
         });
@@ -290,6 +235,10 @@ public class TableroActivity extends AppCompatActivity {
 
         // Un solo ClickListener para todos los botones
         View.OnClickListener listener = v -> {
+            if (!partidaIniciada || turnoMaquinaPendiente || resultadoPartida != null) {
+                return;
+            }
+
 
             boolean jugadaValida = false;
 
@@ -380,67 +329,7 @@ public class TableroActivity extends AppCompatActivity {
 
             // TURNO DE LA MÁQUINA
 
-            btn00.setEnabled(false);
-            btn01.setEnabled(false);
-            btn02.setEnabled(false);
-            btn10.setEnabled(false);
-            btn11.setEnabled(false);
-            btn12.setEnabled(false);
-            btn20.setEnabled(false);
-            btn21.setEnabled(false);
-            btn22.setEnabled(false);
-
-            pensamiento.setText("pensando");
-            pensamiento.setVisibility(View.VISIBLE);
-
-            handler.postDelayed(() -> {
-                pensamiento.setText("pensando.");
-            }, 500);
-
-            handler.postDelayed(() -> {
-                pensamiento.setText("pensando..");
-            }, 1000);
-
-            handler.postDelayed(() -> {
-                pensamiento.setText("pensando...");
-            }, 1500);
-
-            handler.postDelayed(() -> {
-
-                btn00.setEnabled(true);
-                btn01.setEnabled(true);
-                btn02.setEnabled(true);
-                btn10.setEnabled(true);
-                btn11.setEnabled(true);
-                btn12.setEnabled(true);
-                btn20.setEnabled(true);
-                btn21.setEnabled(true);
-                btn22.setEnabled(true);
-
-                pensamiento.setVisibility(View.GONE);
-                pensamiento.setText("pensando");
-                Tree<Table> aux = new Tree<>(table);
-
-                Table tableroNuevo = aux.mejorJugada(simboloMaquina, simboloJugador);
-
-                int[] coord = Table.obtenerPosicionJugada(table, tableroNuevo, simboloMaquina);
-
-                if (coord != null) {
-                    table.insert(coord[0], coord[1], simboloMaquina);
-                    mostrarSimbolo(coord[0], coord[1], simboloMaquina);
-                }
-
-                // Verificar si la máquina terminó la partida
-                if (table.isWinner(simboloMaquina)) {
-                    mostrarLineaVictoria(table);
-                    mostrarResultado("¡Oops! Perdiste ante el mejor.");
-                    return;
-                }
-
-                if (table.isDraw()) {
-                    mostrarResultado("EMPATEEEE");
-                }
-            }, 2000);
+            programarTurnoMaquina(pensamiento);
 
 
         };
@@ -457,6 +346,85 @@ public class TableroActivity extends AppCompatActivity {
         btn21.setOnClickListener(listener);
         btn22.setOnClickListener(listener);
 
+        if (savedInstanceState != null && savedInstanceState.containsKey(EstadoTablero.CASILLAS)) {
+            EstadoTablero.restaurar(savedInstanceState, table, this::mostrarSimbolo);
+            simboloJugador = savedInstanceState.getChar("simboloJugador");
+            simboloMaquina = savedInstanceState.getChar("simboloMaquina");
+            partidaIniciada = savedInstanceState.getBoolean("partidaIniciada");
+            if (partidaIniciada) {
+                panelConfiguracion.setVisibility(View.GONE);
+                String resultado = savedInstanceState.getString("resultadoPartida");
+                if (resultado != null) {
+                    if (table.isWinner(simboloJugador) || table.isWinner(simboloMaquina)) {
+                        mostrarLineaVictoria(table);
+                    }
+                    mostrarResultado(resultado);
+                } else if (savedInstanceState.getBoolean("turnoMaquinaPendiente")) {
+                    programarTurnoMaquina(pensamiento);
+                }
+            }
+        }
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        EstadoTablero.guardar(outState, table);
+        outState.putChar("simboloJugador", simboloJugador);
+        outState.putString("resultadoPartida", resultadoPartida);
+        outState.putChar("simboloMaquina", simboloMaquina);
+        outState.putBoolean("partidaIniciada", partidaIniciada);
+        outState.putBoolean("turnoMaquinaPendiente", turnoMaquinaPendiente);
+    }
+
+    private void programarTurnoMaquina(TextView pensamiento) {
+        turnoMaquinaPendiente = true;
+        habilitarCasillas(false);
+        pensamiento.setText("pensando");
+        pensamiento.setVisibility(View.VISIBLE);
+
+        handler.postDelayed(() -> pensamiento.setText("pensando."), 500);
+        handler.postDelayed(() -> pensamiento.setText("pensando.."), 1000);
+        handler.postDelayed(() -> pensamiento.setText("pensando..."), 1500);
+        handler.postDelayed(() -> {
+            pensamiento.setVisibility(View.GONE);
+            pensamiento.setText("pensando");
+
+            int[] coord = table.obtenerPosicion(simboloMaquina, simboloJugador);
+            if (coord != null && table.insert(coord[0], coord[1], simboloMaquina)) {
+                mostrarSimbolo(coord[0], coord[1], simboloMaquina);
+            }
+            turnoMaquinaPendiente = false;
+
+            if (table.isWinner(simboloMaquina)) {
+                mostrarLineaVictoria(table);
+                mostrarResultado("¡Oops! Perdiste ante el mejor.");
+            } else if (table.isDraw()) {
+                mostrarResultado("EMPATEEEE");
+            } else {
+                habilitarCasillas(true);
+            }
+        }, 2000);
+    }
+
+    private void habilitarCasillas(boolean habilitadas) {
+        btn00.setEnabled(habilitadas);
+        btn01.setEnabled(habilitadas);
+        btn02.setEnabled(habilitadas);
+        btn10.setEnabled(habilitadas);
+        btn11.setEnabled(habilitadas);
+        btn12.setEnabled(habilitadas);
+        btn20.setEnabled(habilitadas);
+        btn21.setEnabled(habilitadas);
+        btn22.setEnabled(habilitadas);
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (isChangingConfigurations()) {
+            handler.removeCallbacksAndMessages(null);
+        }
+        super.onDestroy();
     }
 }
 

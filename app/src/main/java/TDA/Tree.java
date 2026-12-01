@@ -6,6 +6,7 @@ import java.util.LinkedList;
 import java.util.List;
 
 import Game.Table;
+import Game.TableEyestree;
 
 
 public class Tree<E> {
@@ -98,7 +99,7 @@ public class Tree<E> {
         for(int i = 0; i<3; i++){
             for(int j = 0; j<3; j++){
                 if(cuadro[i][j] == '\u0000'){
-                    Table nuevoTablero = new Table(t);
+                    Table nuevoTablero = new TableEyestree(t);
                     nuevoTablero.insert(i, j, jugador);
                     listaEstados.add(nuevoTablero);
                 }
