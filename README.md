@@ -1,3 +1,5 @@
+[English](README-en.md) · [Español](README.md)
+
 # ¡Juega tres en raya contra oponentes de otras dimensiones!
 El tres en raya interdimensional es un juego clásico de tres en raya donde podrás jugar distintos modos de juego y contra bots, cada uno con una forma de jugar distinta.
 # Modo 1 vs 1
