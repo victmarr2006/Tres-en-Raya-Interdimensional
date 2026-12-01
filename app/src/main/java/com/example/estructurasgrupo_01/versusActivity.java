@@ -27,11 +27,13 @@ public class versusActivity extends AppCompatActivity {
     private Button btn22;
     private Table table;
     private char simboloJugador;
+    private String resultadoPartida;
     private int cont;
     private TextView turnos;
 
     // El siguiente método sirve para personalizar el texto de la pantalla emergente
     private void mostrarResultado(String mensaje){
+        resultadoPartida = mensaje;
 
         LinearLayout panelResultado = findViewById(R.id.panelResultado);
         TextView txtResultado = findViewById(R.id.txtResultado);
@@ -301,5 +303,27 @@ public class versusActivity extends AppCompatActivity {
         btn21.setOnClickListener(listener);
         btn22.setOnClickListener(listener);
 
+        if (savedInstanceState != null && savedInstanceState.containsKey(EstadoTablero.CASILLAS)) {
+            EstadoTablero.restaurar(savedInstanceState, table, this::mostrarSimbolo);
+            simboloJugador = savedInstanceState.getChar("simboloJugador");
+            cont = savedInstanceState.getInt("cont");
+            turnos.setText(simboloJugador == 'x' ? "Turno de X" : "Turno de O");
+            String resultado = savedInstanceState.getString("resultadoPartida");
+            if (resultado != null) {
+                if (table.isWinner(simboloJugador)) {
+                    mostrarLineaVictoria(table);
+                }
+                mostrarResultado(resultado);
+            }
+        }
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        EstadoTablero.guardar(outState, table);
+        outState.putChar("simboloJugador", simboloJugador);
+        outState.putString("resultadoPartida", resultadoPartida);
+        outState.putInt("cont", cont);
     }
 }

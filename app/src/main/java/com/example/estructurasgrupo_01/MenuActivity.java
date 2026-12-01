@@ -31,7 +31,7 @@ public class MenuActivity extends AppCompatActivity {
         modo1vsMaquina = findViewById(R.id.modo1vsMaquina); // Captura el click
 
         modo1vsMaquina.setOnClickListener(v -> { //Cambio de actividad (pantalla)
-            Intent intent = new Intent(MenuActivity.this, TableroActivity.class);
+            Intent intent = new Intent(MenuActivity.this, TableroTreeActivity.class);
             startActivity(intent);
         });
 
